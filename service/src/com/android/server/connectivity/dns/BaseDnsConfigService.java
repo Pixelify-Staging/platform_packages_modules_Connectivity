@@ -16,9 +16,35 @@
 
 package com.android.server.connectivity.dns;
 
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_ADGUARD;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_APPLIEDPRIVACY;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_CIRA;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_CLEANBROWSING;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_CLOUDFLARE;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_CZNIC;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_GOOGLE;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_MULLVAD;
 import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_OFF;
 import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_PROVIDER_HOSTNAME;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_QUADNINE;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_RESTENA;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_SWITCH;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_TWNIC;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_MODE_UNCENSOREDDNS;
 import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_ADGUARD;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_APPLIEDPRIVACY;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_CIRA;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_CLEANBROWSING;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_CLOUDFLARE;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_CZNIC;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_GOOGLE;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_MULLVAD;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_QUADNINE;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_RESTENA;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_SWITCH;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_TWNIC;
+import static android.net.ConnectivitySettingsManager.PRIVATE_DNS_SPECIFIER_UNCENSOREDDNS;
 
 import android.annotation.NonNull;
 import android.annotation.RequiresNoPermission;
@@ -104,15 +130,40 @@ public abstract class BaseDnsConfigService {
     public static PrivateDnsConfig getPrivateDnsConfig(Context context) {
         final int mode = ConnectivitySettingsManager.getPrivateDnsMode(context);
 
-        final boolean useTls = mode != PRIVATE_DNS_MODE_OFF;
-
-        if (PRIVATE_DNS_MODE_PROVIDER_HOSTNAME == mode) {
-            final String specifier =
-                    getStringSetting(context.getContentResolver(), PRIVATE_DNS_SPECIFIER);
-            return new PrivateDnsConfig(specifier, null);
-        }
-
-        return new PrivateDnsConfig(useTls);
+        return switch (mode) {
+            case PRIVATE_DNS_MODE_PROVIDER_HOSTNAME -> {
+                final String specifier =
+                        getStringSetting(context.getContentResolver(), PRIVATE_DNS_SPECIFIER);
+                yield new PrivateDnsConfig(specifier, null);
+            }
+            case PRIVATE_DNS_MODE_ADGUARD ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_ADGUARD, null);
+            case PRIVATE_DNS_MODE_APPLIEDPRIVACY ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_APPLIEDPRIVACY, null);
+            case PRIVATE_DNS_MODE_CLEANBROWSING ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_CLEANBROWSING, null);
+            case PRIVATE_DNS_MODE_CIRA ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_CIRA, null);
+            case PRIVATE_DNS_MODE_CZNIC ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_CZNIC, null);
+            case PRIVATE_DNS_MODE_CLOUDFLARE ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_CLOUDFLARE, null);
+            case PRIVATE_DNS_MODE_GOOGLE ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_GOOGLE, null);
+            case PRIVATE_DNS_MODE_MULLVAD ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_MULLVAD, null);
+            case PRIVATE_DNS_MODE_QUADNINE ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_QUADNINE, null);
+            case PRIVATE_DNS_MODE_RESTENA ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_RESTENA, null);
+            case PRIVATE_DNS_MODE_SWITCH ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_SWITCH, null);
+            case PRIVATE_DNS_MODE_TWNIC ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_TWNIC, null);
+            case PRIVATE_DNS_MODE_UNCENSOREDDNS ->
+                    new PrivateDnsConfig(PRIVATE_DNS_SPECIFIER_UNCENSOREDDNS, null);
+            default -> new PrivateDnsConfig(mode != PRIVATE_DNS_MODE_OFF);
+        };
     }
 
     private static String getStringSetting(ContentResolver cr, String which) {
